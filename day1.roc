@@ -26,16 +26,19 @@ add_occ = |nr| match nr {
 	Ok(count) => Ok(count + 1)
 }
 
-# couldn't make the fold work
 dict_file! = |path| {
 	reader = File.open_reader!(path)?
-	var $dict = Dict.empty()
-	for! result in reader.lines() {
-		nr = result?
-		$dict = Dict.update($dict, nr, add_occ)
-	}
-	Ok($dict)
-	# Ok(Stream.fold!(line_stream, Dict.empty, |dict, nr| dict.update(nr, add_occ)))
+	dict = reader.lines().fold!(
+		Ok(Dict.empty()),
+		|d, result| {
+			nr = result?
+      match d {
+        Ok(dct) => Ok(dct.update(nr, add_occ))
+        _ => d
+      }
+		},
+	)
+	dict
 }
 
 run! = |args| {
@@ -45,7 +48,7 @@ run! = |args| {
 	for entry in dict.to_list().sort_by(|t| t.1).take_first(3) {
 		_ = Stdout.line!("${entry |> Str.inspect}")
 	}
-  Ok({})
+	Ok({})
 }
 
 main! = |args| {

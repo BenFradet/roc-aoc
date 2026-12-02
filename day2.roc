@@ -10,6 +10,8 @@ import cli.Stderr
 
 indexes = Dict.from_list([('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)])
 
+indexes_sorted = Dict.from_list([('r', 0), ('v', 1), ('b', 2), ('g', 3), ('y', 4), ('o', 5)])
+
 get_distance = |current_idx, next_index| {
 	if current_idx == next_index {
 		6
@@ -31,6 +33,20 @@ distance! = |current_char, next_char| {
 	}
 }
 
+sort = |a, b| {
+	if a == b {
+		Same
+	} else {
+		ai = indexes_sorted.get(a) ?? 0
+		bi = indexes_sorted.get(b) ?? 0
+		if ai < bi {
+			Before
+		} else {
+			After
+		}
+	}
+}
+
 dist! = |acc, next_char| {
 	(current_char, distance) = acc?
 	if current_char == next_char {
@@ -46,8 +62,11 @@ run! = |args| {
 	path = Path.from_os_str(first_arg)
 	reader = File.open_reader!(path) ? |err| FileReadFailed(first_arg, err)
 	first_line = reader.read_line!() ? |err| FileReadFailed(first_arg, err)
-	res = first_line.iter_utf8().fold(Ok(('r', 0)), dist!)
-  Stdout.line!("${res |> Str.inspect}")
+	cs = first_line.to_utf8()
+	p1 = cs.fold(Ok(('r', 0)), dist!)
+	_ = Stdout.line!("${p1 |> Str.inspect}")
+	p2 = cs.sort_with(sort).fold(Ok(('r', 0)), dist!)
+	Stdout.line!("${p2 |> Str.inspect}")
 }
 
 main! = |args| {
@@ -63,8 +82,8 @@ main! = |args| {
 
 # no failure report
 expect {
-	t1 = "roygbv".iter_utf8().fold(Ok(('r', 0)), dist!)
-	t2 = "vbgyor".iter_utf8().fold(Ok(('r', 0)), dist!)
-	t3 = "vvvvvv".iter_utf8().fold(Ok(('r', 0)), dist!)
+	t1 = "roygbv".to_utf8().fold(Ok(('r', 0)), dist!)
+	t2 = "vbgyor".to_utf8().fold(Ok(('r', 0)), dist!)
+	t3 = "vvvvvv".to_utf8().fold(Ok(('r', 0)), dist!)
 	t1 == Ok(('v', 11)) and t2 == Ok(('r', 30)) and t3 == Ok(('v', 35))
 }

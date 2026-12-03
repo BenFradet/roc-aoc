@@ -28,7 +28,7 @@ add_occ = |nr| match nr {
 
 dict_file! = |path| {
 	reader = File.open_reader!(path)?
-	dict = reader.lines().fold!(
+	reader.lines().fold!(
 		Ok(Dict.empty()),
 		|d, result| {
 			nr = result?
@@ -38,7 +38,6 @@ dict_file! = |path| {
       }
 		},
 	)
-	dict
 }
 
 run! = |args| {

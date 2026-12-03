@@ -39,22 +39,28 @@ count_squares = |grid| {
 	)
 
 	poss.fold(
-		0,
-		|cnt, (i0, j0)| {
+		(0, 0),
+		|(answer1, answer2), (i0, j0)| {
 			poss.fold(
-				cnt,
-				|inner_cnt, (i1, j1)| {
-          di: I32
-          di = i1.to_i32_wrap() - i0.to_i32_wrap()
-          dj: I32
+				(answer1, answer2),
+				|(inner_answer1, inner_answer2), (i1, j1)| {
+					di : I32
+					di = i1.to_i32_wrap() - i0.to_i32_wrap()
+					dj : I32
 					dj = j1.to_i32_wrap() - j0.to_i32_wrap()
 					(i2, j2) = (i1.to_i32_wrap() + dj, j1.to_i32_wrap() - di)
 					(i3, j3) = (i2.to_i32_wrap() - di, j2.to_i32_wrap() - dj)
 
-					if i0 == i1 and j0 < j1 and poss.contains((i2.to_u64_wrap(), j2.to_u64_wrap())) and poss.contains((i3.to_u64_wrap(), j3.to_u64_wrap())) {
-						inner_cnt + 1
+					if i0 <= i1 and j0 < j1 and poss.contains((i2.to_u64_wrap(), j2.to_u64_wrap())) and poss.contains((i3.to_u64_wrap(), j3.to_u64_wrap())) {
+						ia2 = inner_answer2 + 1
+						ia1 = if i0 == i1 {
+							inner_answer1 + 1
+						} else {
+							inner_answer1
+						}
+						(ia1, ia2)
 					} else {
-						inner_cnt
+						(inner_answer1, inner_answer2)
 					}
 				},
 			)
@@ -83,6 +89,6 @@ main! = |args| {
 }
 
 expect {
-  res = count_squares([['#', '.', '.', '#'], ['.', '.', '.', '.'], ['.', '.', '.', '.'], ['#', '.', '.', '#']])
-  res == 1
+	res = count_squares([['#', '.', '.', '#'], ['.', '.', '.', '.'], ['.', '.', '.', '.'], ['#', '.', '.', '#']])
+	res == (1, 1)
 }

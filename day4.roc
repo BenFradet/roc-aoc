@@ -44,13 +44,30 @@ parse_barcodes! = |lines| {
 	)
 }
 
+parse_one_barcode! = |lines| {
+	lines.fold!(
+		Ok([]),
+		|a, r| {
+			str = r?
+			match a {
+				Ok(arrs) => Ok(arrs.concat(str.to_utf8()))
+				_ => a
+			}
+		},
+	)
+}
+
 run! = |args| {
 	first_arg = List.get(args, 0) ? |_| ZeroArgsGiven
 	path = Path.from_os_str(first_arg)
 	reader = File.open_reader!(path) ? |err| FileReadFailed(first_arg, err)
 	barcodes = parse_barcodes!(reader.lines())?
-  res = barcodes.map(solve_barcode).sum()
-	Stdout.line!("${res |> Str.inspect}")
+  p1 = barcodes.map(solve_barcode).sum()
+	_ = Stdout.line!("${p1 |> Str.inspect}")
+	reader2 = File.open_reader!(path) ? |err| FileReadFailed(first_arg, err)
+  barcode = parse_one_barcode!(reader2.lines())?
+  p2 = solve_barcode(barcode)
+	Stdout.line!("${p2 |> Str.inspect}")
 }
 
 main! = |args| {
